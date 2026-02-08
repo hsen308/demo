@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Café Digital Menu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2c1810;
+            --secondary: #8b6f47;
+            --accent: #d4a574;
+            --light: #f8f6f3;
+            --dark: #1a1a1a;
+            --text-dark: #2c2c2c;
+            --text-light: #666;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --shadow-lg: rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            color: var(--text-dark);
+            background: var(--light);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Loading Animation */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            animation: fadeOut 0.5s ease 2s forwards;
+        }
+
+        .loader-content {
+            text-align: center;
+            color: var(--light);
+        }
+
+        .coffee-cup {
+            width: 60px;
+            height: 60px;
+            border: 3px solid var(--accent);
+            border-radius: 0 0 40px 40px;
+            position: relative;
+            animation: fill 2s ease infinite;
+            margin: 0 auto 20px;
+        }
+
+        .coffee-cup::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 25px;
+            border: 3px solid var(--accent);
+            border-left: none;
+            border-radius: 0 15px 15px 0;
+            right: -20px;
+            top: 10px;
+        }
+
+        .coffee-cup::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 0;
+            background: var(--accent);
+            bottom: 0;
+            left: 0;
+            border-radius: 0 0 40px 40px;
+            animation: fillCup 2s ease infinite;
+        }
+
+        @keyframes fillCup {
+            0%, 100% { height: 0; }
+            50% { height: 80%; }
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            background: linear-gradient(135deg, rgba(44, 24, 16, 0.95) 0%, rgba(139, 111, 71, 0.9) 100%),
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><rect fill="%232c1810" width="1200" height="800"/><g fill-opacity="0.1"><circle fill="%23d4a574" cx="200" cy="150" r="100"/><circle fill="%238b6f47" cx="800" cy="400" r="150"/><circle fill="%23d4a574" cx="1000" cy="600" r="80"/></g></svg>');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            padding: 20px;
+            animation: fadeInUp 1s ease 0.5s backwards;
+        }
+
+        .logo {
+            font-size: 3.5rem;
+            font-weight: 300;
+            letter-spacing: 8px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            animation: fadeInUp 1s ease 0.7s backwards;
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+            color: var(--accent);
+            margin-bottom: 40px;
+            font-weight: 300;
+            animation: fadeInUp 1s ease 0.9s backwards;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 18px 50px;
+            background: var(--accent);
+            color: var(--primary);
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(212, 165, 116, 0.3);
+            animation: fadeInUp 1s ease 1.1s backwards;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(212, 165, 116, 0.4);
+            background: #e0b685;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Scroll Indicator */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+        }
+
+        .scroll-indicator::before {
+            content: '↓';
+            font-size: 2rem;
+            color: var(--accent);
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+            40% { transform: translateX(-50%) translateY(-10px); }
+            60% { transform: translateX(-50%) translateY(-5px); }
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Section Styles */
+        section {
+            padding: 80px 0;
+            opacity: 0;
+            animation: fadeIn 0.8s ease forwards;
+            animation-play-state: paused;
+        }
+
+        section.visible {
+            animation-play-state: running;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            color: var(--primary);
+            margin-bottom: 15px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: var(--accent);
+        }
+
+        .section-subtitle {
+            color: var(--text-light);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 20px auto 0;
+        }
+
+        /* Menu Section */
+        .menu-section {
+            background: white;
+        }
+
+        .menu-categories {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 50px;
+        }
+
+        .category-btn {
+            padding: 12px 30px;
+            background: white;
+            border: 2px solid var(--accent);
+            color: var(--primary);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .category-btn:hover,
+        .category-btn.active {
+            background: var(--accent);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px var(--shadow);
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .menu-item {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 5px 20px var(--shadow);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(212, 165, 116, 0.1);
+        }
+
+        .menu-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px var(--shadow-lg);
+        }
+
+        .menu-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--accent), var(--secondary));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .menu-item:hover::before {
+            transform: scaleX(1);
+        }
+
+        .item-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 6px 15px;
+            background: var(--accent);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .item-badge.new {
+            background: #4CAF50;
+        }
+
+        .item-badge.popular {
+            background: #FF6B6B;
+        }
+
+        .item-name {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .item-description {
+            color: var(--text-light);
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .item-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .item-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        /* Featured Carousel */
+        .featured-section {
+            background: linear-gradient(135deg, #f8f6f3 0%, #e8e5df 100%);
+            overflow: hidden;
+        }
+
+        .carousel {
+            display: flex;
+            gap: 30px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            padding: 20px 0;
+        }
+
+        .carousel::-webkit-scrollbar {
+            display: none;
+        }
+
+        .featured-card {
+            min-width: 350px;
+            scroll-snap-align: center;
+            background: white;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px var(--shadow);
+            transition: transform 0.3s ease;
+        }
+
+        .featured-card:hover {
+            transform: scale(1.05);
+        }
+
+        .featured-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+        }
+
+        .featured-content {
+            padding: 30px;
+        }
+
+        .featured-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .featured-desc {
+            color: var(--text-light);
+            margin-bottom: 20px;
+        }
+
+        .featured-price {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        /* About Section */
+        .about-section {
+            background: white;
+        }
+
+        .about-content {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+            line-height: 1.8;
+            font-size: 1.1rem;
+            color: var(--text-dark);
+        }
+
+        .about-content p {
+            margin-bottom: 20px;
+        }
+
+        /* Contact Section */
+        .contact-section {
+            background: var(--primary);
+            color: white;
+        }
+
+        .contact-section .section-title {
+            color: white;
+        }
+
+        .contact-section .section-title::after {
+            background: var(--accent);
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-top: 50px;
+        }
+
+        .contact-card {
+            text-align: center;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(212, 165, 116, 0.2);
+        }
+
+        .contact-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .contact-title {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: var(--accent);
+        }
+
+        .contact-info {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.8;
+        }
+
+        /* Floating Menu Button */
+        .floating-menu-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 25px rgba(212, 165, 116, 0.5);
+            cursor: pointer;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .floating-menu-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 35px rgba(212, 165, 116, 0.6);
+        }
+
+        .floating-menu-btn::before {
+            content: '☰';
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .footer-text {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 2.5rem;
+                letter-spacing: 5px;
+            }
+
+            .tagline {
+                font-size: 1rem;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .featured-card {
+                min-width: 280px;
+            }
+
+            .floating-menu-btn {
+                bottom: 20px;
+                right: 20px;
+                width: 55px;
+                height: 55px;
+            }
+        }
+
+        /* Smooth Scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loader -->
+    <div class="loader">
+        <div class="loader-content">
+            <div class="coffee-cup"></div>
+            <p style="letter-spacing: 3px; font-weight: 300;">Loading Menu...</p>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1 class="logo">Lumière Café</h1>
+            <p class="tagline">Crafted with Passion</p>
+            <a href="#menu" class="cta-button">View Menu</a>
+        </div>
+        <div class="scroll-indicator"></div>
+    </section>
+
+    <!-- Menu Section -->
+    <section id="menu" class="menu-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Our Menu</h2>
+                <p class="section-subtitle">Discover our carefully crafted selection of beverages and treats</p>
+            </div>
+
+            <div class="menu-categories">
+                <button class="category-btn active" data-category="all">All</button>
+                <button class="category-btn" data-category="hot-coffee">Hot Coffee</button>
+                <button class="category-btn" data-category="cold-coffee">Cold Coffee</button>
+                <button class="category-btn" data-category="refreshers">Refreshers</button>
+                <button class="category-btn" data-category="desserts">Desserts</button>
+            </div>
+
+            <div class="menu-grid" id="menuGrid">
+                <!-- Hot Coffee -->
+                <div class="menu-item" data-category="hot-coffee">
+                    <span class="item-badge popular">Popular</span>
+                    <h3 class="item-name">Signature Espresso</h3>
+                    <p class="item-description">Rich, bold espresso shot made from our premium house blend beans, carefully roasted to perfection</p>
+                    <div class="item-footer">
+                        <span class="item-price">$3.50</span>
+                    </div>
+                </div>
+
+                <div class="menu-item" data-category="hot-coffee">
+                    <h3 class="item-name">Cappuccino</h3>
+                    <p class="item-description">Velvety steamed milk and rich espresso topped with perfectly textured microfoam</p>
+                    <div class="item-footer">
+                        <span class="item-price">$4.50</span>
+                    </div>
+                </div>
+
+                <div class="menu-item" data-category="hot-coffee">
+                    <span class="item-badge new">New</span>
+                    <h3 class="item-name">Honey Lavender Latte</h3>
+                    <p class="item-description">Aromatic lavender-infused espresso with a touch of honey and steamed milk</p>
+                    <div class="item-footer">
+                        <span class="item-price">$5.75</span>
+                    </div>
+                </div>
+
+                <div class="menu-item" data-category="hot-coffee">
+                    <h3 class="item-name">Flat White</h3>
+                    <p class="item-description">Double ristretto shots with silky microfoam for a strong yet smooth coffee experience</p>
+                    <div class="item-footer">
+                        <span class="item-price">$4.75</span>
+                    </div>
+                </div>
+
+                <!-- Cold Coffee -->
+                <div class="menu-item" data-category="cold-coffee">
+                    <span class="item-badge popular">Popular</span>
+                    <h3 class="item-name">Cold Brew</h3>
+                    <p class="item-description">Smooth, naturally sweet cold brew steeped for 24 hours for maximum flavor</p>
+                    <div class="item-footer">
+                        <span class="item-price">$4.50</span>
+                    </div>
+                </div>
+
+                <div class="menu-item" data-category="cold-coffee">
+                    <h3 class="item-name">Iced Caramel Macchiato</h3>
+                    <p class="item-description">Espresso with vanilla milk and caramel drizzle over ice</p>
+                    <div class="item-footer">
+                        <span class="item-price">$5.25</span>
+                    </div>
+                </div>
+
+                <div class="menu-item" data-category="cold-coffee">
+                    <span class="item-badge new">New</span>
+                    <h3 class="item-name">Nitro Cold Brew</h3>
+                    <p class="item-description">Creamy, cascading nitrogen-infused cold brew with a velvety texture</p>
+                    <div class="item-footer">
+                        <span class="item-price">$5.50</span>
+                    </div>
+                </div>
+
+                <div class="menu-item" data-category="cold-coffee">
+                    <h3 class="item-name">Iced Vanilla Latte</h3>
+                    <p class="item-description">Classic espresso with vanilla syrup and cold milk over ice</p>
+                    <div class="item-footer">
+                        <span class="item-price">$4.75</span>
+                    </div>
+                </div>
+
+                <!-- Refreshers -->
+                <div class="menu-item" data-category="refreshers">
+                    <span class="item-badge popular">Popular</span>
+                    <h3 class="item-name">Mango Passion Refresher</h3>
+                    <p class="item-description">Tropical blend of mango and passion fruit with green tea and fresh mint</p>
+                    <div class="item-footer">
+                        <span class="item-price">$5.00</span>
+                    </div>
+                </div>
+
+                <div class="menu-item" data-category="refreshers">
+                    <h3 class="item-name">Strawberry Lemonade</h3>
+                    <p class="item-description">Fresh strawberries muddled with house-made lemonade and sparkling water</p>
+                    <div class="item-footer">
+                        <span class="item-price">$4.50</span>
+                    </div>
+                </div>
+
+                <div class="menu-item" data-category="refreshers">
+                    <h3 class="item-name">Peach Green Tea</h3>
+                    <p class="item-description">Delicate green tea infused with sweet peach and a hint of ginger</p>
+                    <div class="item-footer">
+                        <span class="item-price">$4.25</span>
+                    </div>
+                </div>
+
+                <!-- Desserts -->
+                <div class="menu-item" data-category="desserts">
+                    <span class="item-badge">Best Seller</span>
+                    <h3 class="item-name">Chocolate Lava Cake</h3>
+                    <p class="item-description">Decadent warm chocolate cake with a molten center, served with vanilla ice cream</p>
+                    <div class="item-footer">
+                        <span class="item-price">$7.50</span>
+                    </div>
+                </div>
+
+                <div class="menu-item" data-category="desserts">
+                    <h3 class="item-name">Almond Croissant</h3>
+                    <p class="item-description">Buttery croissant filled with almond cream and topped with toasted almonds</p>
+                    <div class="item-footer">
+                        <span class="item-price">$4.75</span>
+                    </div>
+                </div>
+
+                <div class="menu-item" data-category="desserts">
+                    <span class="item-badge new">New</span>
+                    <h3 class="item-name">Matcha Tiramisu</h3>
+                    <p class="item-description">Japanese twist on classic Italian dessert with layers of matcha-soaked ladyfingers</p>
+                    <div class="item-footer">
+                        <span class="item-price">$6.50</span>
+                    </div>
+                </div>
+
+                <div class="menu-item" data-category="desserts">
+                    <h3 class="item-name">Berry Cheesecake</h3>
+                    <p class="item-description">Creamy New York-style cheesecake with mixed berry compote</p>
+                    <div class="item-footer">
+                        <span class="item-price">$6.00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Section -->
+    <section class="featured-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Featured This Month</h2>
+                <p class="section-subtitle">Don't miss our seasonal specials and chef's recommendations</p>
+            </div>
+
+            <div class="carousel">
+                <div class="featured-card">
+                    <div class="featured-image">☕</div>
+                    <div class="featured-content">
+                        <h3 class="featured-title">Pumpkin Spice Latte</h3>
+                        <p class="featured-desc">Fall favorite with real pumpkin, cinnamon, and nutmeg topped with whipped cream</p>
+                        <div class="featured-price">$5.95</div>
+                    </div>
+                </div>
+
+                <div class="featured-card">
+                    <div class="featured-image">🍰</div>
+                    <div class="featured-content">
+                        <h3 class="featured-title">Caramel Apple Tart</h3>
+                        <p class="featured-desc">Seasonal delight with caramelized apples on buttery pastry</p>
+                        <div class="featured-price">$6.75</div>
+                    </div>
+                </div>
+
+                <div class="featured-card">
+                    <div class="featured-image">🥤</div>
+                    <div class="featured-content">
+                        <h3 class="featured-title">Chai Spice Smoothie</h3>
+                        <p class="featured-desc">Creamy blend of chai spices, banana, and almond milk</p>
+                        <div class="featured-price">$5.50</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Our Story</h2>
+            </div>
+            <div class="about-content">
+                <p>
+                    Founded in 2020, Lumière Café was born from a passion for exceptional coffee and creating meaningful connections within our community. We source our beans directly from sustainable farms around the world, ensuring every cup tells a story of quality and care.
+                </p>
+                <p>
+                    Our expert baristas craft each beverage with precision and artistry, while our pastry chefs create fresh delights daily. We believe coffee is more than a drink—it's an experience, a moment of comfort, and a catalyst for conversation.
+                </p>
+                <p>
+                    From our cozy ambiance to our commitment to sustainability, every detail reflects our dedication to providing you with an unforgettable café experience.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="contact-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Visit Us</h2>
+                <p class="section-subtitle" style="color: rgba(255,255,255,0.7);">We'd love to see you at our café</p>
+            </div>
+
+            <div class="contact-grid">
+                <div class="contact-card">
+                    <div class="contact-icon">📍</div>
+                    <h3 class="contact-title">Location</h3>
+                    <div class="contact-info">
+                        123 Coffee Street<br>
+                        Downtown District<br>
+                        City, State 12345
+                    </div>
+                </div>
+
+                <div class="contact-card">
+                    <div class="contact-icon">🕐</div>
+                    <h3 class="contact-title">Hours</h3>
+                    <div class="contact-info">
+                        Mon - Fri: 7:00 AM - 8:00 PM<br>
+                        Sat - Sun: 8:00 AM - 9:00 PM<br>
+                        Holidays: 9:00 AM - 6:00 PM
+                    </div>
+                </div>
+
+                <div class="contact-card">
+                    <div class="contact-icon">📞</div>
+                    <h3 class="contact-title">Contact</h3>
+                    <div class="contact-info">
+                        Phone: (555) 123-4567<br>
+                        Email: hello@lumierecafe.com<br>
+                        Instagram: @lumierecafe
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p class="footer-text">© 2026 Lumière Café. Crafted with love and premium ingredients.</p>
+            <p class="footer-text" style="margin-top: 10px; font-size: 0.8rem;">Digital Menu System by Premium Café Solutions</p>
+        </div>
+    </footer>
+
+    <!-- Floating Menu Button -->
+    <div class="floating-menu-btn" onclick="document.getElementById('menu').scrollIntoView({behavior: 'smooth'})"></div>
+
+    <script>
+        // Category Filter
+        const categoryBtns = document.querySelectorAll('.category-btn');
+        const menuItems = document.querySelectorAll('.menu-item');
+
+        categoryBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove active class from all buttons
+                categoryBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const category = btn.dataset.category;
+
+                // Filter menu items
+                menuItems.forEach(item => {
+                    if (category === 'all' || item.dataset.category === category) {
+                        item.style.display = 'block';
+                        setTimeout(() => {
+                            item.style.opacity = '1';
+                            item.style.transform = 'translateY(0)';
+                        }, 10);
+                    } else {
+                        item.style.opacity = '0';
+                        item.style.transform = 'translateY(20px)';
+                        setTimeout(() => {
+                            item.style.display = 'none';
+                        }, 300);
+                    }
+                });
+            });
+        });
+
+        // Scroll Animation for Sections
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // Smooth scroll for carousel
+        const carousel = document.querySelector('.carousel');
+        let isDown = false;
+        let startX;
+        let scrollLeft;
+
+        carousel.addEventListener('mousedown', (e) => {
+            isDown = true;
+            carousel.style.cursor = 'grabbing';
+            startX = e.pageX - carousel.offsetLeft;
+            scrollLeft = carousel.scrollLeft;
+        });
+
+        carousel.addEventListener('mouseleave', () => {
+            isDown = false;
+            carousel.style.cursor = 'grab';
+        });
+
+        carousel.addEventListener('mouseup', () => {
+            isDown = false;
+            carousel.style.cursor = 'grab';
+        });
+
+        carousel.addEventListener('mousemove', (e) => {
+            if (!isDown) return;
+            e.preventDefault();
+            const x = e.pageX - carousel.offsetLeft;
+            const walk = (x - startX) * 2;
+            carousel.scrollLeft = scrollLeft - walk;
+        });
+    </script>
+</body>
+</html>
